@@ -4,7 +4,7 @@ _python2 = sys.version_info[0] < 3
 if _python2:
     range = xrange
 
-from . import arm_const, arm64_const, mips_const, sparc_const, hexagon_const, ppc_const, systemz_const, x86_const, evm_const
+from . import arm_const, arm64_const, mips_const, sparc_const, hexagon_const, ppc_const, systemz_const, x86_const, evm_const, riscv_const
 from .keystone_const import *
 
 from ctypes import *
