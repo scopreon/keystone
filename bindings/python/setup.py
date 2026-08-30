@@ -11,13 +11,21 @@ import subprocess
 import stat
 import sys
 import platform
-from distutils import log
+import logging
 from setuptools import setup
-from distutils.util import get_platform
-from distutils.command.build import build as _build
-from distutils.command.sdist import sdist as _sdist
+from setuptools.command.build_py import build_py as _build_py
+from setuptools.command.sdist import sdist as _sdist
 from setuptools.command.bdist_egg import bdist_egg as _bdist_egg
 from setuptools.command.develop import develop as _develop
+
+try:
+    from distutils.util import get_platform
+except ImportError:
+    import sysconfig
+    def get_platform():
+        return sysconfig.get_platform()
+
+log = logging.getLogger(__name__)
 
 #VERSION = '0.9.2' + 'rc1' + '.post2'
 VERSION = '0.9.3'
@@ -137,11 +145,11 @@ class sdist(_sdist):
         copy_sources()
         return _sdist.run(self)
 
-class build(_build):
+class build(_build_py):
     def run(self):
         log.info("Building C++ extensions")
         build_libraries()
-        return _build.run(self)
+        return _build_py.run(self)
 
 class develop(_develop):
     def run(self):
@@ -177,7 +185,7 @@ if 'bdist_wheel' in sys.argv and '--plat-name' not in sys.argv:
         sys.argv.insert(idx + 1, name.replace('.', '_').replace('-', '_'))
 
 
-long_desc = '''
+long_desc = r'''
 Keystone is a lightweight multi-platform, multi-architecture assembler framework.
 It offers some unparalleled features:
 
@@ -233,7 +241,7 @@ setup(
         'Programming Language :: Python :: 3',
     ],
     requires=['ctypes'],
-    cmdclass={'build': build, 'develop': develop, 'sdist': sdist, 'bdist_egg': bdist_egg},
+    cmdclass={'build_py': build, 'develop': develop, 'sdist': sdist, 'bdist_egg': bdist_egg},
     zip_safe=False,
     include_package_data=True,
     is_pure=False,

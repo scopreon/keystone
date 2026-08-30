@@ -4,7 +4,7 @@ _python2 = sys.version_info[0] < 3
 if _python2:
     range = xrange
 
-from . import arm_const, arm64_const, mips_const, sparc_const, hexagon_const, ppc_const, systemz_const, x86_const, evm_const
+from . import arm_const, arm64_const, mips_const, sparc_const, hexagon_const, ppc_const, systemz_const, x86_const, evm_const, riscv_const
 from .keystone_const import *
 
 from ctypes import *
@@ -44,17 +44,25 @@ if _found == False:
 
 if _found == False:
     # last try: loading from python lib directory
-    import distutils.sysconfig
-    _lib_path = distutils.sysconfig.get_python_lib()
-    for _lib in _all_libs:
+    try:
+        import sysconfig as _sysconfig_mod
+        _lib_path = _sysconfig_mod.get_path('purelib')
+    except Exception:
         try:
-            _lib_file = join(_lib_path, 'keystone', _lib)
-            #print(">> 2: Trying to load %s" %_lib_file);
-            _ks = cdll.LoadLibrary(_lib_file)
-            _found = True
-            break
-        except OSError:
-            pass
+            import distutils.sysconfig
+            _lib_path = distutils.sysconfig.get_python_lib()
+        except ImportError:
+            _lib_path = None
+    if _lib_path:
+        for _lib in _all_libs:
+            try:
+                _lib_file = join(_lib_path, 'keystone', _lib)
+                #print(">> 2: Trying to load %s" %_lib_file);
+                _ks = cdll.LoadLibrary(_lib_file)
+                _found = True
+                break
+            except OSError:
+                pass
 
 # Attempt Linux/Darwin specific load (10.11 specific),
 # since LD_LIBRARY_PATH is not guaranteed to exist
