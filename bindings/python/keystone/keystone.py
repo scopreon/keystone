@@ -55,14 +55,14 @@ if _found == False:
             _lib_path = None
     if _lib_path:
         for _lib in _all_libs:
-        try:
-            _lib_file = join(_lib_path, 'keystone', _lib)
-            #print(">> 2: Trying to load %s" %_lib_file);
-            _ks = cdll.LoadLibrary(_lib_file)
-            _found = True
-            break
-        except OSError:
-            pass
+            try:
+                _lib_file = join(_lib_path, 'keystone', _lib)
+                #print(">> 2: Trying to load %s" %_lib_file);
+                _ks = cdll.LoadLibrary(_lib_file)
+                _found = True
+                break
+            except OSError:
+                pass
 
 # Attempt Linux/Darwin specific load (10.11 specific),
 # since LD_LIBRARY_PATH is not guaranteed to exist
